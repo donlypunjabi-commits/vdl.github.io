@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valyrian Drugs - Inventory</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #e0f2f1; /* soft pharmacy background */
+  color: #004d40;
+  margin: 0;
+  padding: 20px;
+}
+
+nav ul {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin-bottom: 30px;
+}
+
+nav ul li a {
+  text-decoration: none;
+  color: #00796b;
+  font-weight: bold;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#add-product-form {
+  max-width: 400px;
+  margin: 0 auto 30px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#add-product-form input, #add-product-form textarea {
+  padding: 8px;
+  font-size: 1em;
+}
+
+#add-product-form button {
+  padding: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  background-color: #00796b;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+.inventory-container {
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.product-card {
+  background-color: #b2dfdb;
+  padding: 15px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.product-card:hover {
+  background-color: #80cbc4;
+}
+
+.price {
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+button.delete-btn {
+  margin-top: 10px;
+  background-color: #c62828;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="inventory.html">Inventory</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<h1>Valyrian Drugs Inventory</h1>
+
+<form id="add-product-form">
+  <input type="text" id="product-name" placeholder="Product Name" required>
+  <input type="text" id="product-price" placeholder="Price ($)" required>
+  <textarea id="product-desc" placeholder="Description"></textarea>
+  <button type="submit">Add Product</button>
+</form>
+
+<div class="inventory-container" id="inventory-container">
+  <!-- Products appear here -->
+</div>
+
+<script>
+// Load products from localStorage
+let products = JSON.parse(localStorage.getItem('valyrianProducts')) || [];
+const inventoryContainer = document.getElementById('inventory-container');
+
+// Render products
+function renderProducts() {
+  inventoryContainer.innerHTML = '';
+  products.forEach((p, index) => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <h3>${p.name}</h3>
+      <p class="price">$${p.price}</p>
+      <p>${p.desc}</p>
+      <button class="delete-btn" onclick="deleteProduct(${index})">Delete</button>
+    `;
+    inventoryContainer.appendChild(card);
+  });
+}
+
+// Delete product
+function deleteProduct(index) {
+  if(confirm("Remove this product?")) {
+    products.splice(index, 1);
+    localStorage.setItem('valyrianProducts', JSON.stringify(products));
+    renderProducts();
+  }
+}
+
+// Handle add product form
+document.getElementById('add-product-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = document.getElementById('product-name').value.trim();
+  const price = document.getElementById('product-price').value.trim();
+  const desc = document.getElementById('product-desc').value.trim();
+
+  if(!name || !price) return alert("Please enter product name and price.");
+
+  products.push({name, price, desc});
+  localStorage.setItem('valyrianProducts', JSON.stringify(products));
+  renderProducts();
+  this.reset();
+});
+
+// Initial render
+renderProducts();
+</script>
+
+</body>
+</html>
